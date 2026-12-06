@@ -1,0 +1,81 @@
+--- a/cps/file_helper.py
++++ b/cps/file_helper.py
+@@ -60,29 +60,56 @@
+     shutil.rmtree(tmp_dir)
+ 
+ 
++def _epub_container(data):
++    try:
++        with zipfile.ZipFile(BytesIO(data)) as epub:
++            if "mimetype" not in epub.namelist():
++                return False
++            kind = epub.read("mimetype").decode("ascii", "replace").strip().lower()
++            return "epub" in kind
++    except Exception:
++        return False
++
++
++_magic_warned = False
++
++
+ def validate_mime_type(file_buffer, allowed_extensions):
+-    if error:
+-        log.error(error)
++    """Accept an upload when libmagic agrees, or when the file is an EPUB container.
++
++    A clean Dopame OS does not ship libmagic. EPUB is checked from the zip
++    container so the core upload still works.
++    """
++    global _magic_warned
++    data = file_buffer.read()
++    file_buffer.seek(0)
++    sniffed = None
++    if not error:
++        try:
++            sniffed = magic.Magic(mime=True).from_buffer(data)
++        except Exception as ex:
++            if not _magic_warned:
++                _magic_warned = True
++                log.info("libmagic is not available (%s); EPUB uploads are checked as zip containers", ex)
++            sniffed = None
++    elif not _magic_warned:
++        _magic_warned = True
++        log.info(error)
++    if sniffed:
++        allowed_mimetypes = list()
++        for extension in allowed_extensions:
++            try:
++                allowed_mimetypes.append(get_mimetype("." + extension))
++            except KeyError:
++                log.error("Unkown mimetype for Extension: {}".format(extension))
++        if any(mime_type in sniffed for mime_type in allowed_mimetypes):
++            return True
++        if "zip" in sniffed and _epub_container(data):
++            return True
++        log.error("Mimetype '{}' not found in allowed types".format(sniffed))
+         return False
+-    mime = magic.Magic(mime=True)
+-    allowed_mimetypes = list()
+-    for x in allowed_extensions:
+-        try:
+-            allowed_mimetypes.append(get_mimetype("." + x))
+-        except KeyError:
+-            log.error("Unkown mimetype for Extension: {}".format(x))
+-    tmp_mime_type = mime.from_buffer(file_buffer.read())
+-    file_buffer.seek(0)
+-    if any(mime_type in tmp_mime_type for mime_type in allowed_mimetypes):
++    allowed = {extension.lower() for extension in allowed_extensions}
++    if ("epub" in allowed or "kepub" in allowed) and _epub_container(data):
+         return True
+-    # Some epubs show up as zip mimetypes
+-    elif "zip" in tmp_mime_type:
+-        try:
+-            with zipfile.ZipFile(BytesIO(file_buffer.read()), 'r') as epub:
+-                file_buffer.seek(0)
+-                if "mimetype" in epub.namelist():
+-                    return True
+-        except:
+-            file_buffer.seek(0)
+-    log.error("Mimetype '{}' not found in allowed types".format(tmp_mime_type))
++    log.error("Upload was not an allowed EPUB container and libmagic is unavailable")
+     return False

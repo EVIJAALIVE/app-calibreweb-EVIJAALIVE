@@ -1,0 +1,11 @@
+--- a/cps/uploader.py
++++ b/cps/uploader.py
+@@ -33,7 +33,7 @@
+     from wand import version as ImageVersion
+     from wand.exceptions import PolicyError
+     use_generic_pdf_cover = False
+-except (ImportError, RuntimeError) as e:
++except Exception as e:
+     log.debug('Cannot import Image, generating pdf covers for pdf uploads will not work: %s', e)
+     use_generic_pdf_cover = True
+ 

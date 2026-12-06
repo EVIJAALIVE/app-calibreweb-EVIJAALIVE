@@ -1,0 +1,11 @@
+--- a/cps/helper.py
++++ b/cps/helper.py
+@@ -74,7 +74,7 @@
+     from wand.image import Image
+     from wand.exceptions import MissingDelegateError, BlobError
+     use_IM = True
+-except (ImportError, RuntimeError) as e:
++except Exception as e:
+     log.debug('Cannot import Image, generating covers from non jpg files will not work: %s', e)
+     use_IM = False
+     MissingDelegateError = BaseException

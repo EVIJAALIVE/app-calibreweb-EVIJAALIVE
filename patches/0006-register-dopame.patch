@@ -1,0 +1,11 @@
+--- a/cps/main.py
++++ b/cps/main.py
+@@ -76,6 +76,8 @@
+     app.register_blueprint(meta)
+     app.register_blueprint(gdrive)
+     app.register_blueprint(editbook)
++    from .dopame import register as register_dopame
++    register_dopame(app)
+     if kobo_available:
+         limiter.limit("3/minute", key_func=get_remote_address)(kobo)
+         app.register_blueprint(kobo)

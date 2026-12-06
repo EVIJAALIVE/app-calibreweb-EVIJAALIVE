@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="discover">
+  <h2>书库工具</h2>
+  <p id="prepared-library">当前书库目录：<code>{{ library }}</code></p>
+  <ul>
+    <li><a id="dopame-catalog" href="{{ url_for('dopame.catalog') }}">下载 Markdown 书目</a></li>
+    <li><a id="dopame-duplicates" href="{{ url_for('dopame.duplicates') }}">重复书名</a></li>
+    <li><a id="dopame-dbconfig" href="{{ url_for('admin.db_configuration') }}">数据库配置</a></li>
+  </ul>
+</div>
+{% endblock %}

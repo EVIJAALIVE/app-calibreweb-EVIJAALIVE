@@ -1,0 +1,11 @@
+--- a/cps/__init__.py
++++ b/cps/__init__.py
+@@ -202,6 +202,8 @@
+     if services.goodreads_support:
+         services.goodreads_support.connect(config.config_goodreads_api_key,
+                                            config.config_use_goodreads)
++    from .dopame.bootstrap import bind_prepared_library
++    bind_prepared_library()
+     config.store_calibre_uuid(calibre_db, db.Library_Id)
+     # Configure rate limiter
+     # https://limits.readthedocs.io/en/stable/storage.html

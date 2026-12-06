@@ -1,27 +1,147 @@
 {
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
+  // Calibre-Web (Flask) packaged for Dopame OS. The window is served by the backend.
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
-  "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
+  "id": "calibre-web",
+  "label": "Calibre-Web",
+  "icon": "accessories-dictionary",
+  "entry": "/",
+  "framework": "none",
+  "size": [1200, 800],
+  "heapMb": 256,
   "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
   "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
   "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": [],
-  "schemes": []
+  "schemes": [],
+  "backend": {
+    "entry": "src/server.js",
+    "port": 3000,
+    // Copied next to the bundled backend, paths unchanged, so src/server.js can
+    // find them at ../runtime and ../build after acdev build.
+    "files": ["runtime/python", "build/calibre-web", "src/dopame-actions.js"]
+  },
+  "actions": [
+    {
+      "name": "login",
+      "description": "用 Calibre-Web 用户登录。默认管理员用户名是 admin，密码是 admin123。成功后这个窗口的会话已登录。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string", "description": "用户名" },
+          "password": { "type": "string", "description": "密码" }
+        },
+        "required": ["username", "password"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "set_library",
+      "description": "把书库设到一个含 metadata.db 的目录。path 可省略，省略时使用应用数据目录里已经放好的空书库。需要管理员已登录。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "书库目录，里面要有 metadata.db。可省略。" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "configured": { "type": "boolean" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "upload_epub",
+      "description": "上传一本 EPUB 到当前书库。content_base64 是文件内容的 base64，最大约 15 MB。filename 可省略。需要已登录且该用户可以上传。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": { "type": "string", "description": "文件名，以 .epub 结尾" },
+          "content_base64": { "type": "string", "description": "EPUB 文件的 base64" }
+        },
+        "required": ["content_base64"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "authors": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "edit_metadata",
+      "description": "修改一本书的书名或作者。用 id 指定书。new_title 和 authors 至少给一个。authors 是显示用的作者名，多位作者用 & 分开。需要已登录且可以编辑。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "description": "书的编号" },
+          "title": { "type": "string", "description": "没有 id 时，用当前书名查找" },
+          "new_title": { "type": "string", "description": "新书名" },
+          "authors": { "type": "string", "description": "新作者，多位用 & 分开" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "authors": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "filter_by_author",
+      "description": "按作者名列出书。author 是作者显示名，大小写不敏感。需要已登录。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "author": { "type": "string", "description": "作者名" }
+        },
+        "required": ["author"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "author": { "type": "string" },
+          "books": { "type": "array" }
+        }
+      },
+      "annotations": { "toolRisk": "readOnly" }
+    },
+    {
+      "name": "read_book",
+      "description": "确认一本书的 EPUB 能打开，并返回阅读器地址和开头文字。id 是书的编号。需要已登录。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "description": "书的编号" }
+        },
+        "required": ["id"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "format": { "type": "string" },
+          "reader": { "type": "string" },
+          "excerpt": { "type": "string" }
+        }
+      },
+      "annotations": { "toolRisk": "readOnly" }
+    }
+  ]
 }

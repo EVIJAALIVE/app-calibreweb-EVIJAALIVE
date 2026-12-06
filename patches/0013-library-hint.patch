@@ -1,0 +1,13 @@
+--- a/cps/templates/config_db.html
++++ b/cps/templates/config_db.html
+@@ -10,8 +10,9 @@
+   <form role="form" method="POST" class="col-md-10 col-lg-6" action="{{ url_for('admin.db_configuration') }}" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="config_calibre_dir">{{_('Location of Calibre Database')}}</label>
++       <p id="prepared-library">空书库已放在应用数据目录：<code>{{ prepared_library }}</code>。保存这一路径就会用它。</p>
+        <div class="form-group required input-group">
+-        <input type="text" class="form-control" id="config_calibre_dir" name="config_calibre_dir" value="{% if config.config_calibre_dir != None %}{{ config.config_calibre_dir }}{% endif %}" autocomplete="off">
++        <input type="text" class="form-control" id="config_calibre_dir" name="config_calibre_dir" value="{% if config.config_calibre_dir %}{{ config.config_calibre_dir }}{% else %}{{ prepared_library }}{% endif %}" autocomplete="off">
+         <span class="input-group-btn">
+           <button type="button" data-toggle="modal" id="calibre_modal_path" data-link="config_calibre_dir" data-filefilter="metadata.db" data-target="#fileModal" id="library_path" class="btn btn-default"><span class="glyphicon glyphicon-folder-open"></span></button>
+         </span>

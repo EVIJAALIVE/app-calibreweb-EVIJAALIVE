@@ -1,0 +1,12 @@
+--- a/cps/server.py
++++ b/cps/server.py
+@@ -72,6 +72,9 @@
+         self.app = application
+         self.listen_address = config.get_config_ipaddress()
+         self.listen_port = config.config_port
++        env_port = os.environ.get("CALIBRE_LISTEN_PORT")
++        if env_port:
++            self.listen_port = int(env_port)
+ 
+         if config.config_access_log:
+             log_name = "gevent.access" if _GEVENT else "tornado.access"

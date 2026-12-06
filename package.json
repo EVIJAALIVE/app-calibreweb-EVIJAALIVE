@@ -1,11 +1,13 @@
 {
-  "name": "my-app",
+  "name": "calibre-web",
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "bun scripts/prepare.mjs",
     "dev": "acdev dev",
     "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "verify": "bun scripts/verify-core.mjs"
   },
   "devDependencies": {
     "@acde/api": "file:./.acde-sdk"

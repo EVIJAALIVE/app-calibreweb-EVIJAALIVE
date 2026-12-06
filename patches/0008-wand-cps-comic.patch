@@ -1,0 +1,11 @@
+--- a/cps/comic.py
++++ b/cps/comic.py
+@@ -24,7 +24,7 @@
+ try:
+     from wand.image import Image
+     use_IM = True
+-except (ImportError, RuntimeError) as e:
++except Exception as e:
+     use_IM = False
+ 
+ log = logger.create()

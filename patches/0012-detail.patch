@@ -1,0 +1,38 @@
+--- a/cps/templates/detail.html
++++ b/cps/templates/detail.html
+@@ -87,14 +87,12 @@
+                                 </button>
+                                 <ul class="dropdown-menu" aria-labelledby="read-in-browser">
+                                     {% for format in entry.reader_list %}
+-                                        <li><a target="_blank"
+-                                               href="{{ url_for('web.read_book', book_id=entry.id, book_format=format) }}">{{ format }}</a>
++                                        <li><a href="{{ url_for('web.read_book', book_id=entry.id, book_format=format) }}">{{ format }}</a>
+                                         </li>
+                                     {% endfor %}
+                                 </ul>
+                             {% else %}
+-                                <a target="_blank"
+-                                   href="{{ url_for('web.read_book', book_id=entry.id, book_format=entry.reader_list[0]) }}"
++                                <a href="{{ url_for('web.read_book', book_id=entry.id, book_format=entry.reader_list[0]) }}"
+                                    id="readbtn" class="btn btn-primary" role="button"><span
+                                         class="glyphicon glyphicon-book"></span> {{ _('Read in Browser') }}
+                                     - {{ entry.reader_list[0] }}</a>
+@@ -132,6 +130,18 @@
+                 </div>
+             </div>
+             <h2 id="title">{{ entry.title }}</h2>
++            <section id="dopame-book" aria-label="摘录和笔记">
++              {% set excerpt = dopame_excerpt(entry) %}
++              {% if excerpt %}
++              <p id="dopame-excerpt">{{ excerpt }}</p>
++              {% endif %}
++              <form method="post" action="{{ url_for('dopame.save_note', book_id=entry.id) }}">
++                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
++                <label for="dopame-note">阅读笔记</label>
++                <textarea id="dopame-note" name="body" rows="3">{{ dopame_note(entry.id) }}</textarea>
++                <button type="submit" id="dopame-note-save">保存笔记</button>
++              </form>
++            </section>
+             <p class="author">
+                 {% for author in entry.ordered_authors %}
+                     <a href="{{ url_for('web.books_list',  data='author', sort_param='stored', book_id=author.id ) }}">{{ author.name.replace('|',',') }}</a>

@@ -1,0 +1,11 @@
+--- a/cps/tasks/thumbnail.py
++++ b/cps/tasks/thumbnail.py
+@@ -31,7 +31,7 @@
+ try:
+     from wand.image import Image
+     use_IM = True
+-except (ImportError, RuntimeError) as e:
++except Exception as e:
+     use_IM = False
+ 
+ 

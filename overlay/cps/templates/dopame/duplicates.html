@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="discover">
+  <h2>重复书名</h2>
+  {% if groups %}
+  <ul id="duplicate-groups">
+    {% for books in groups %}
+    <li>
+      <strong>{{ books[0].title }}</strong>
+      （{{ books|length }} 本）
+      {% for book in books %}
+      <a href="{{ url_for('web.show_book', book_id=book.id) }}">#{{ book.id }}</a>
+      {% endfor %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p id="no-duplicates">没有书名相同的书。</p>
+  {% endif %}
+  <p><a href="{{ url_for('dopame.tools') }}">返回书库工具</a></p>
+</div>
+{% endblock %}
